@@ -1,0 +1,19 @@
+# OWNER: Noor (indexer service to be added). IPFS service by Touqeer.
+services:
+  ipfs:
+    image: ipfs/kubo:v0.32.1
+    container_name: rentguard-ipfs
+    ports:
+      - "127.0.0.1:5001:5001"   # HTTP RPC (uploads). Bound to localhost only.
+      - "127.0.0.1:8080:8080"   # Gateway (downloads)
+      - "4001:4001"             # swarm
+    volumes:
+      - ipfs-data:/data/ipfs
+      - ./docker/ipfs/001-cors.sh:/container-init.d/001-cors.sh:ro
+    restart: unless-stopped
+
+  # indexer:
+  #   TODO(Noor): build ./indexer, depends_on hardhat node or Sepolia RPC
+
+volumes:
+  ipfs-data:

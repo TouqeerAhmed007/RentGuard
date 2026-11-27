@@ -1,0 +1,32 @@
+{
+  "note": "Measured with MockDepositVault and MockLeaseRegistry. Re-run against the real vault and registry before final submission; the gas of those calls is included in these totals.",
+  "settings": {
+    "solc": "0.8.24",
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "runs": 10
+  },
+  "resolve": {
+    "baseline": 216416,
+    "optimized": 94732,
+    "percentChange": -56.23,
+    "optimizations": [
+      "O3",
+      "O4",
+      "O5",
+      "O1"
+    ]
+  },
+  "openDispute": {
+    "baseline": 262514,
+    "optimized": 170893,
+    "percentChange": -34.9,
+    "optimizations": [
+      "O1",
+      "O3",
+      "O5"
+    ]
+  }
+}
