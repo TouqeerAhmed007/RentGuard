@@ -1,0 +1,12 @@
+node_modules
+artifacts
+cache
+typechain-types
+coverage
+coverage.json
+.env
+frontend/node_modules
+frontend/dist
+
+# indexer database (rebuilt from chain events on start)
+indexer/data/

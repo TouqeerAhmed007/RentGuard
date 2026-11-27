@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS arbiters (
 );`;
 
 export interface Db { run(sql: string, params: unknown[]): unknown }
-export interface DecodedEvent { name: string; args: readonly unknown[]; blockNumber: number }
+export interface DecodedEvent { name: string; args: readonly unknown[]; blockNumber: number; logIndex?: number; txHash?: string } // logIndex/txHash added by Noor (optional, used by lease/vault handlers)
 
 const s = (v: unknown) => String(v);
 const lower = (v: unknown) => String(v).toLowerCase();

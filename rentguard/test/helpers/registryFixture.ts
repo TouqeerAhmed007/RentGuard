@@ -1,6 +1,7 @@
 // OWNER: Kumail. Shared fixture for the LeaseRegistry tests (both variants).
-// Uses the real optimized DisputeResolver (Touqeer) and MockDepositVault until
-// Noor's DepositVault is merged; swap VAULT below to run against the real one.
+// Uses the real optimized DisputeResolver (Touqeer) and MockDepositVault, so these
+// tests isolate the registry. test/attacks.test.ts (Noor) runs the registry with
+// the real DepositVault.
 import { ethers } from "hardhat";
 import { expect } from "chai";
 import { time } from "@nomicfoundation/hardhat-network-helpers";

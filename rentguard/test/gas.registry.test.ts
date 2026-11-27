@@ -6,6 +6,7 @@
 // Writes docs/gas/registry-gas.json; `npx hardhat run scripts/gas-sheet.ts`
 // turns all *-gas.json files into docs/gas/gas-sheet.md.
 import { expect } from "chai";
+import hre from "hardhat";
 import * as fs from "fs";
 import * as path from "path";
 import { time } from "@nomicfoundation/hardhat-network-helpers";
@@ -47,11 +48,13 @@ describe("Gas: LeaseRegistry baseline vs optimized", () => {
   }
 
   after(() => {
+    // `npx hardhat coverage` instruments the contracts and inflates gas: never record those numbers.
+    if ((hre as any).__SOLIDITY_COVERAGE_RUNNING) return;
     if (!results.optimized || !results.baseline) return;
     const out: any = {
       contract: "LeaseRegistry",
       owner: "Kumail",
-      note: "Measured by test/gas.registry.test.ts with `npx hardhat test` on the Hardhat network (EVM 'cancun'; solc 0.8.24, optimizer 200 runs, OpenZeppelin 5.6.1). disputeClaim includes the call into the real optimized DisputeResolver (same for both). The vault is MockDepositVault; re-run once Noor's DepositVault is merged.",
+      note: "Measured by test/gas.registry.test.ts with `npx hardhat test` on the Hardhat network (EVM 'cancun'; solc 0.8.24, optimizer 200 runs, OpenZeppelin 5.6.1). disputeClaim includes the call into the real optimized DisputeResolver (same for both). The vault is MockDepositVault on purpose, so the rows measure the registry alone.",
       settings: { solc: "0.8.24", optimizer: { enabled: true, runs: 200 }, runs: RUNS, cidLength: CID.length },
     };
     for (const op of OPS) {

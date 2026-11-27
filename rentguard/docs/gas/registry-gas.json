@@ -1,7 +1,7 @@
 {
   "contract": "LeaseRegistry",
   "owner": "Kumail",
-  "note": "Measured by test/gas.registry.test.ts with `npx hardhat test` on the Hardhat network (EVM 'cancun'; solc 0.8.24, optimizer 200 runs, OpenZeppelin 5.6.1). disputeClaim includes the call into the real optimized DisputeResolver (same for both). The vault is MockDepositVault; re-run once Noor's DepositVault is merged.",
+  "note": "Measured by test/gas.registry.test.ts with `npx hardhat test` on the Hardhat network (EVM 'cancun'; solc 0.8.24, optimizer 200 runs, OpenZeppelin 5.6.1). disputeClaim includes the call into the real optimized DisputeResolver (same for both). The vault is MockDepositVault on purpose, so the rows measure the registry alone.",
   "settings": {
     "solc": "0.8.24",
     "optimizer": {

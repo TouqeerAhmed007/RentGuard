@@ -1,4 +1,5 @@
 // OWNER: Touqeer. Connect bar, network guard, role-aware navigation and route guards.
+// Visual theme (classes from theme.css) by Noor's dashboard redesign.
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import { useWallet } from "../wallet/WalletContext";
@@ -10,22 +11,36 @@ export function ConnectBar() {
   const { account, hasWallet, wrongNetwork, chainId, roles, error, connect, switchNetwork } = useWallet();
   const target = SUPPORTED_CHAINS[DEPLOYMENT.chainId]?.name ?? `chain ${DEPLOYMENT.chainId}`;
   return (
-    <header style={{ display: "flex", gap: 16, alignItems: "center", padding: "12px 20px", borderBottom: "1px solid #ddd" }}>
-      <strong>RentGuard</strong>
+    <header className="rg-bar">
+      <NavLink to="/" className="rg-mark" aria-label="RentGuard home"><KeyMark /> RentGuard</NavLink>
       <Nav />
-      <span style={{ marginLeft: "auto" }} />
-      {error && <span style={{ color: "#a11" }}>{error}</span>}
-      {!hasWallet && <a href="https://metamask.io/download/" target="_blank" rel="noreferrer">Install MetaMask</a>}
-      {hasWallet && !account && <button onClick={connect}>Connect wallet</button>}
-      {account && wrongNetwork && (
-        <button onClick={switchNetwork} style={{ background: "#fde68a" }}>Wrong network ({chainId}). Switch to {target}</button>
-      )}
-      {account && !wrongNetwork && (
-        <span title={account}>
-          {short(account)} {roles.isAdmin && <Badge text="Admin" />} {roles.isArbiter && <Badge text="Arbiter" />}
-        </span>
-      )}
+      <div className="rg-bar-right">
+        {error && <span style={{ color: "#f3b3a8" }}>{error}</span>}
+        {!hasWallet && <a href="https://metamask.io/download/" target="_blank" rel="noreferrer" style={{ color: "#f4efe0" }}>Install MetaMask</a>}
+        {hasWallet && !account && <button onClick={connect}>Connect wallet</button>}
+        {account && wrongNetwork && (
+          <button onClick={switchNetwork} className="rg-warn">Wrong network ({chainId}). Switch to {target}</button>
+        )}
+        {account && !wrongNetwork && (
+          <>
+            {roles.isAdmin && <span className="rg-role">Admin</span>}
+            {roles.isArbiter && <span className="rg-role">Arbiter</span>}
+            <span className="rg-plate" title={account}>{short(account)}</span>
+          </>
+        )}
+      </div>
     </header>
+  );
+}
+
+/** A house whose door is a keyhole: the RentGuard mark. */
+function KeyMark() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+      <path d="M3 12.5 13 4l10 8.5V23H3z" />
+      <circle cx="13" cy="14.2" r="2.4" fill="currentColor" stroke="none" />
+      <path d="M12 15.5h2l.8 4.5h-3.6z" fill="currentColor" stroke="none" />
+    </svg>
   );
 }
 
@@ -36,13 +51,13 @@ export const Badge = ({ text, colour = "#334" }: { text: string; colour?: string
 function Nav() {
   const { account, wrongNetwork, roles } = useWallet();
   if (!account || wrongNetwork) return null;
-  const link = (to: string, label: string) => (
-    <NavLink to={to} style={({ isActive }) => ({ fontWeight: isActive ? 700 : 400 })}>{label}</NavLink>
+  const link = (to: string, label: string, end = false) => (
+    <NavLink to={to} end={end} className={({ isActive }) => (isActive ? "active" : undefined)}>{label}</NavLink>
   );
   return (
-    <nav style={{ display: "flex", gap: 12 }}>
+    <nav className="rg-nav">
       {/* Landlord and tenant are per-lease roles: every connected wallet gets these. */}
-      {link("/leases", "My leases")}
+      {link("/leases", "My leases", true)}
       {link("/leases/new", "Create lease")}
       {link("/balance", "Balance")}
       {roles.isArbiter && link("/arbiter", "Arbiter panel")}
@@ -63,5 +78,5 @@ export function RequireRole({ role, children }: { role?: "admin" | "arbiter"; ch
 }
 
 export const Notice = ({ children }: { children: ReactNode }) => (
-  <div style={{ padding: 24, color: "#555" }}>{children}</div>
+  <div className="rg-notice">{children}</div>
 );

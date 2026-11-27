@@ -9,7 +9,8 @@
     "coverage": "hardhat coverage",
     "node": "hardhat node",
     "deploy:local": "hardhat run scripts/deploy.ts --network localhost",
-    "seed:dispute": "hardhat run scripts/seed-dispute-demo.ts --network localhost"
+    "seed:dispute": "hardhat run scripts/seed-dispute-demo.ts --network localhost",
+    "indexer": "ts-node --transpile-only indexer/index.ts"
   },
   "keywords": [],
   "author": "",

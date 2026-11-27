@@ -6,3 +6,6 @@ acceptAndFund,LeaseRegistry,218079,117579,-46.08,"O1 O3 O5",Kumail
 submitInspection,LeaseRegistry,225988,60746,-73.12,"O1 O2 O4",Kumail
 fileClaim,LeaseRegistry,279820,69030,-75.33,"O1 O2 O3 O4 O5",Kumail
 disputeClaim,LeaseRegistry,268052,163499,-39,"O1 O3 O4 O5",Kumail
+lock,DepositVault,118360,73970,-37.5,"O1 O3",Noor
+settle,DepositVault,78906,76375,-3.21,"O1 O3 O5",Noor
+withdraw,DepositVault,105813,32485,-69.3,"O3 O4 O5",Noor

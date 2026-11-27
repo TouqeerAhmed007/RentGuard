@@ -2,6 +2,7 @@
 // Same network, compiler and optimizer for both versions, same scripted inputs,
 // receipt.gasUsed averaged over 10 runs. Writes docs/gas/dispute-gas.json.
 import { expect } from "chai";
+import hre from "hardhat";
 import * as fs from "fs";
 import * as path from "path";
 import { VARIANTS, fixtures, openDispute, DEPOSIT } from "./helpers/disputeFixture";
@@ -28,6 +29,8 @@ describe("Gas: DisputeResolver baseline vs optimized", () => {
   }
 
   after(() => {
+    // `npx hardhat coverage` instruments the contracts and inflates gas: never record those numbers.
+    if ((hre as any).__SOLIDITY_COVERAGE_RUNNING) return;
     const pct = (op: string) =>
       Number((((results.optimized[op] - results.baseline[op]) / results.baseline[op]) * 100).toFixed(2));
     const out = {

@@ -1,4 +1,12 @@
-# OWNER: Noor (indexer service to be added). IPFS service by Touqeer.
+# OWNER: Noor (indexer service). IPFS service by Touqeer.
+#
+#   npx hardhat node                                         # chain on the host (port 8545)
+#   npx hardhat run scripts/deploy.ts --network localhost    # writes frontend/src/contracts.json
+#   docker compose up -d                                     # IPFS + indexer
+#   docker compose logs -f indexer
+#
+# The indexer waits for the chain and for contracts.json, so the order of the
+# commands above does not matter.
 services:
   ipfs:
     image: ipfs/kubo:v0.32.1
@@ -12,8 +20,25 @@ services:
       - ./docker/ipfs/001-cors.sh:/container-init.d/001-cors.sh:ro
     restart: unless-stopped
 
-  # indexer:
-  #   TODO(Noor): build ./indexer, depends_on hardhat node or Sepolia RPC
+  indexer:
+    build:
+      context: .
+      dockerfile: indexer/Dockerfile
+    container_name: rentguard-indexer
+    ports:
+      - "127.0.0.1:4000:4000"   # REST API (VITE_INDEXER_URL). Read-only, bound to localhost only.
+    environment:
+      # Hardhat node on the host. For Sepolia set RPC_URL to your RPC (e.g. in a .env file next to this one).
+      RPC_URL: ${INDEXER_RPC_URL:-http://host.docker.internal:8545}
+      CONFIRMATIONS: ${INDEXER_CONFIRMATIONS:-}
+      CORS_ORIGIN: ${INDEXER_CORS_ORIGIN:-*}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # makes host.docker.internal work on Linux too
+    volumes:
+      - ./frontend/src:/app/frontend/src:ro   # contracts.json written by scripts/deploy.ts
+      - indexer-data:/data                    # SQLite; delete the volume to force a rebuild
+    restart: unless-stopped
 
 volumes:
   ipfs-data:
+  indexer-data:
