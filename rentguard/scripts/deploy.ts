@@ -18,39 +18,52 @@ async function has(name: string) {
   try { await ethers.getContractFactory(name); return true; } catch { return false; }
 }
 
+// Kumail: baseline and optimized versions share a contract name, so a bare
+// name is ambiguous (HH701) and has() would silently fall back to the mocks.
+// Always look contracts up by fully qualified name, optimized first.
+async function firstAvailable(...names: string[]) {
+  for (const n of names) if (await has(n)) return n;
+  return null;
+}
+const REGISTRY_FQN = "contracts/optimized/LeaseRegistry.sol:LeaseRegistry";
+const VAULT_NAMES = ["contracts/optimized/DepositVault.sol:DepositVault", "contracts/DepositVault.sol:DepositVault", "DepositVault"];
+
 async function main() {
   const [admin, , , arb1, arb2] = await ethers.getSigners();
   const startBlock = await ethers.provider.getBlockNumber();
-  const useReal = (await has("LeaseRegistry")) && (await has("DepositVault"));
-  if (!useReal) console.warn("LeaseRegistry/DepositVault not found: deploying mocks (dispute slice only).");
+  const vaultName = await firstAvailable(...VAULT_NAMES);
+  const realVault = vaultName !== null;
+  const realRegistry = await has(REGISTRY_FQN);
+  if (!realVault) console.warn("DepositVault not found: deploying MockDepositVault.");
+  if (!realRegistry) console.warn("LeaseRegistry not found: deploying MockLeaseRegistry (dispute slice only).");
 
   // ---- Noor: DepositVault -------------------------------------------------
-  const vault: any = useReal
-    ? await ethers.deployContract("DepositVault", [admin.address]) // TODO(Noor): confirm constructor
+  const vault: any = realVault
+    ? await ethers.deployContract(vaultName!, [admin.address]) // TODO(Noor): confirm constructor
     : await ethers.deployContract("MockDepositVault");
   await vault.waitForDeployment();
+  const allowVaultCaller = async (addr: string) => realVault
+    ? (await vault.grantRole(await vault.REGISTRY_CALLER_ROLE(), addr)).wait()
+    : (await vault.setCaller(addr, true)).wait();
 
   // ---- Touqeer: DisputeResolver ------------------------------------------
   const resolver: any = await deployDisputeResolver(hre, admin.address, await vault.getAddress(), WINDOWS.arbitration);
 
   // ---- Kumail: LeaseRegistry ----------------------------------------------
-  const registry: any = useReal
-    ? await ethers.deployContract("LeaseRegistry", [admin.address, await vault.getAddress(), await resolver.getAddress(), WINDOWS.claim, WINDOWS.response]) // TODO(Kumail): confirm constructor
+  // Constructor confirmed by Kumail: (admin, vault, resolver, claimWindow, responseWindow).
+  const registry: any = realRegistry
+    ? await ethers.deployContract(REGISTRY_FQN, [admin.address, await vault.getAddress(), await resolver.getAddress(), WINDOWS.claim, WINDOWS.response])
     : await ethers.deployContract("MockLeaseRegistry");
   await registry.waitForDeployment();
 
   await wireDisputeResolver(
     resolver,
     await registry.getAddress(),
-    async (r) => useReal
-      ? (await vault.grantRole(await vault.REGISTRY_CALLER_ROLE(), r)).wait()
-      : (await vault.setCaller(r, true)).wait(),
-    async (r) => useReal ? undefined /* resolver passed in constructor */ : (await registry.setResolver(r)).wait(),
+    allowVaultCaller,
+    async (r) => realRegistry ? undefined /* resolver passed in constructor */ : (await registry.setResolver(r)).wait(),
   );
-  if (useReal) {
-    // TODO(Noor): the registry also needs REGISTRY_CALLER_ROLE on the vault for lock/settle.
-    await (await vault.grantRole(await vault.REGISTRY_CALLER_ROLE(), await registry.getAddress())).wait();
-  }
+  // The registry calls vault.lock (funding) and vault.settle (release, claim, timeouts).
+  if (realRegistry) await allowVaultCaller(await registry.getAddress());
 
   if (DEMO) await registerArbiters(resolver, [arb1.address, arb2.address]);
 
@@ -59,10 +72,11 @@ async function main() {
   const out = {
     chainId,
     deployBlock: startBlock,
-    mocks: !useReal,
+    mocks: !realVault && !realRegistry, // seed-dispute-demo needs both mocks
+    windows: WINDOWS,
     DisputeResolver: await art(resolver, "DisputeResolver"),
-    LeaseRegistry: await art(registry, useReal ? "LeaseRegistry" : "MockLeaseRegistry"),
-    DepositVault: await art(vault, useReal ? "DepositVault" : "MockDepositVault"),
+    LeaseRegistry: await art(registry, realRegistry ? "LeaseRegistry" : "MockLeaseRegistry"),
+    DepositVault: await art(vault, realVault ? "DepositVault" : "MockDepositVault"),
   };
   const file = path.join(__dirname, "../frontend/src/contracts.json");
   fs.writeFileSync(file, JSON.stringify(out, null, 2));

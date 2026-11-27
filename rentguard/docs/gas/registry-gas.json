@@ -1,0 +1,67 @@
+{
+  "contract": "LeaseRegistry",
+  "owner": "Kumail",
+  "note": "Measured by test/gas.registry.test.ts with `npx hardhat test` on the Hardhat network (EVM 'cancun'; solc 0.8.24, optimizer 200 runs, OpenZeppelin 5.6.1). disputeClaim includes the call into the real optimized DisputeResolver (same for both). The vault is MockDepositVault; re-run once Noor's DepositVault is merged.",
+  "settings": {
+    "solc": "0.8.24",
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "runs": 10,
+    "cidLength": 59
+  },
+  "proposeLease": {
+    "baseline": 357242,
+    "optimized": 128362,
+    "percentChange": -64.07,
+    "optimizations": [
+      "O1",
+      "O2",
+      "O3"
+    ]
+  },
+  "acceptAndFund": {
+    "baseline": 218079,
+    "optimized": 117579,
+    "percentChange": -46.08,
+    "optimizations": [
+      "O1",
+      "O3",
+      "O5"
+    ]
+  },
+  "submitInspection": {
+    "baseline": 225988,
+    "optimized": 60746,
+    "percentChange": -73.12,
+    "optimizations": [
+      "O1",
+      "O2",
+      "O4"
+    ]
+  },
+  "fileClaim": {
+    "baseline": 279820,
+    "optimized": 69030,
+    "percentChange": -75.33,
+    "optimizations": [
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5"
+    ]
+  },
+  "disputeClaim": {
+    "baseline": 268052,
+    "optimized": 163499,
+    "percentChange": -39,
+    "optimizations": [
+      "O1",
+      "O3",
+      "O4",
+      "O5"
+    ]
+  }
+}
